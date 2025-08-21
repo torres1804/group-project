@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>📌 Assignment Reminder</title>
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb;
+      --brand:#7c3aed; --brand-2:#22d3ee; --good:#22c55e;
+      --warn:#f59e0b; --bad:#ef4444; --border:#1f2937;
+    }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,Inter,Arial;
+      background: radial-gradient(1000px 500px at 10% -10%, #1e293b, transparent),
+                  radial-gradient(1000px 500px at 110% 0%, #1f2937, transparent),
+                  var(--bg);color:var(--text);}
+    .app-header{display:flex;align-items:center;justify-content:space-between;
+      padding:20px clamp(16px, 3vw, 32px);
+      background:linear-gradient(90deg, rgba(124,58,237,.25), rgba(34,211,238,.15));
+      border-bottom:1px solid var(--border);}
+    h1{margin:0;font-size:clamp(20px,4vw,32px)} h2{margin:0 0 12px;font-size:1.1rem}
+    .container{max-width:900px;margin:24px auto;padding:0 16px;display:grid;gap:16px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--border);border-radius:18px;padding:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter: blur(6px);}
+    .grid{display:grid;gap:12px;grid-template-columns:repeat(3, 1fr)}
+    @media (max-width:720px){ .grid{grid-template-columns:1fr} }
+    label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.95rem}
+    input,select,textarea{width:100%;padding:10px 12px;border-radius:12px;
+      border:1px solid var(--border);background:#0b1220;color:var(--text);outline:none;}
+    textarea{resize:vertical}
+    .btn{border:none;border-radius:12px;padding:10px 14px;color:white;cursor:pointer;
+      background:#334155;transition:transform .05s ease,filter .2s ease;}
+    .btn:hover{filter:brightness(1.1)} .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(90deg, var(--brand), var(--brand-2))}
+    .btn.small{padding:6px 10px;font-size:.85rem}
+    .notify-toggle{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--text);}
+    .list-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+    .filters{display:flex;gap:8px}
+    .assignment-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+    .assignment{display:grid;gap:8px;grid-template-columns:1fr auto;align-items:center;
+      padding:12px;border:1px solid var(--border);border-radius:14px;background:#0b1220;}
+    .title{font-weight:600;font-size:1.05rem}
+    .meta{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:.9rem}
+    .badge{padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:.8rem}
+    .badge.good{border-color:var(--good);color:var(--good)}
+    .badge.warn{border-color:var(--warn);color:var(--warn)}
+    .badge.bad{border-color:var(--bad);color:var(--bad)}
+    .actions{display:flex;gap:8px}
+    .action{background:#1f2937;border:1px solid var(--border);color:var(--text);
+      padding:8px 10px;border-radius:10px;cursor:pointer;}
+    .action.delete{background:#3f1a1a} .action.done{background:#17321d}
+    .done .title{text-decoration:line-through;color:#9ca3af}
+    .overdue .title{color:var(--bad)} .empty{opacity:.7;text-align:center;margin:16px 0}
+    .footer{max-width:900px;margin:20px auto 40px;padding:0 16px;color:var(--muted);text-align:center}
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>📚 Assignment Reminder</h1>
+    <label class="notify-toggle">
+      <input type="checkbox" id="enableNotifications" />
+      <span>Enable Notifications</span>
+    </label>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Add Assignment</h2>
+      <form id="assignmentForm">
+        <div class="grid">
+          <label> Title
+            <input id="title" type="text" placeholder="e.g., Math homework" required />
+          </label>
+          <label> Due Date & Time
+            <input id="due" type="datetime-local" required />
+          </label>
+          <label> Reminder
+            <select id="reminderMinutes">
+              <option value="0">At due time</option>
+              <option value="5">5 minutes before</option>
+              <option value="15" selected>15 minutes before</option>
+              <option value="30">30 minutes before</option>
+              <option value="60">1 hour before</option>
+              <option value="120">2 hours before</option>
+              <option value="1440">1 day before</option>
+            </select>
+          </label>
+        </div>
+        <label> Notes (optional)
+          <textarea id="notes" rows="2" placeholder="Any extra details..."></textarea>
+        </label>
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Upcoming</h2>
+        <div class="filters">
+          <button id="showAll" class="btn small">All</button>
+          <button id="showActive" class="btn small">Active</button>
+          <button id="showDone" class="btn small">Done</button>
+        </div>
+      </div>
+      <ul id="assignmentList" class="assignment-list"></ul>
+      <p id="emptyState" class="empty">No assignments yet. Add one above 👆</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>Data is saved in your browser (localStorage).</small>
+  </footer>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const listEl = $("#assignmentList");
+    const emptyEl = $("#emptyState");
+    const form = $("#assignmentForm");
+    const enableNotifs = $("#enableNotifications");
+    const filterButtons = { all: $("#showAll"), active: $("#showActive"), done: $("#showDone") };
+    let assignments = load();
+    let currentFilter = "all";
+    const timers = new Map();
+
+    render(); rescheduleAll(); initNotificationToggle();
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = $("#title").value.trim();
+      const due = $("#due").value;
+      const notes = $("#notes").value.trim();
+      const reminderMinutes = parseInt($("#reminderMinutes").value, 10);
+      if (!title || !due) return;
+      const a = {id:crypto.randomUUID(),title,dueISO:new Date(due).toISOString(),
+        notes,remindMinutes:reminderMinutes,done:false,createdAt:Date.now()};
+      assignments.push(a); save(); form.reset(); render(); scheduleNotification(a);
+    });
+    filterButtons.all.addEventListener("click",()=>{currentFilter="all";render();});
+    filterButtons.active.addEventListener("click",()=>{currentFilter="active";render();});
+    filterButtons.done.addEventListener("click",()=>{currentFilter="done";render();});
+    setInterval(updateAllCountdowns,1000);
+
+    function load(){try{return JSON.parse(localStorage.getItem("assignments")||"[]");}catch{return[];}}
+    function save(){localStorage.setItem("assignments",JSON.stringify(assignments));}
+    function render(){
+      assignments.sort((a,b)=>(a.done-b.done)||(new Date(a.dueISO)-new Date(b.dueISO)));
+      const filtered=assignments.filter(a=>currentFilter==="active"? !a.done:currentFilter==="done"?a.done:true);
+      listEl.innerHTML=""; if(filtered.length===0){emptyEl.style.display="block";return;}
+      emptyEl.style.display="none";
+      for(const a of filtered){
+        const li=document.createElement("li"); li.className="assignment"; li.dataset.id=a.id;
+        const left=document.createElement("div"); const title=document.createElement("div");
+        title.className="title"; title.textContent=a.title;
+        const meta=document.createElement("div"); meta.className="meta";
+        const due=new Date(a.dueISO); const dueStr=due.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+        const dueBadge=document.createElement("span"); dueBadge.className="badge"; dueBadge.textContent="Due: "+dueStr;
+        const countdown=document.createElement("span"); countdown.className="badge";
+        countdown.dataset.type="countdown"; countdown.dataset.id=a.id;
+        meta.append(dueBadge,countdown); if(a.notes){const note=document.createElement("span");note.className="badge";note.textContent="Notes ✓";meta.append(note);}
+        left.append(title,meta);
+        const actions=document.createElement("div"); actions.className="actions";
+        const btnDone=document.createElement("button"); btnDone.className="action done";
+        btnDone.textContent=a.done?"Undo":"Mark Done";
+        btnDone.addEventListener("click",()=>{a.done=!a.done;save();render();if(a.done)cancelNotification(a.id);else scheduleNotification(a);});
+        const btnDelete=document.createElement("button"); btnDelete.className="action delete"; btnDelete.textContent="Delete";
+        btnDelete.addEventListener("click",()=>{cancelNotification(a.id);assignments=assignments.filter(x=>x.id!==a.id);save();render();});
+        actions.append(btnDone,btnDelete);
+        li.append(left,actions); if(a.done)li.classList.add("done"); listEl.appendChild(li);
+      }
+      updateAllCountdowns();
+    }
+    function updateAllCountdowns(){
+      const now=Date.now();
+      document.querySelectorAll("[data-type='countdown']").forEach(el=>{
+        const id=el.dataset.id; const a=assignments.find(x=>x.id===id); if(!a)return;
+        const diff=new Date(a.dueISO).getTime()-now; const {text,status}=formatDiff(diff);
+        el.textContent=text; el.classList.remove("good","warn","bad"); el.classList.add(status);
+        const row=document.querySelector(\`.assignment[data-id='\${id}']\`);
+        if(row){row.classList.toggle("overdue",diff<0&&!a.done);row.classList.toggle("done",!!a.done);}
+      });
+    }
+    function formatDiff(ms){
+      const neg=ms<0;const abs=Math.abs(ms);const s=Math.floor(abs/1000)%60;
+      const m=Math.floor(abs/(1000*60))%60;const h=Math.floor(abs/(1000*60*60))%24;
+      const d=Math.floor(abs/(1000*60*60*24));
+      const parts=[]; if(d)parts.push(\`\${d}d\`); if(d||h)parts.push(\`\${h}h\`);
+      if(d||h||m)parts.push(\`\${m}m\`); parts.push(\`\${s}s\`);
+      return{ text:neg?"Overdue by "+parts.join(" "):"In "+parts.join(" "),
+              status:neg?"bad":ms<=3600000?"warn":"good" };
+    }
+    function initNotificationToggle(){
+      const stored=localStorage.getItem("enableNotifications");
+      if(stored)enableNotifs.checked=stored==="true";
+      enableNotifs.addEventListener("change",async()=>{
+        localStorage.setItem("enableNotifications",enableNotifs.checked?"true":"false");
+        if(enableNotifs.checked){
+          try{const perm=await Notification.requestPermission();
+            if(perm!=="granted"){enableNotifs.checked=false;localStorage.setItem("enableNotifications","false");alert("Notifications blocked.");}
+            else rescheduleAll();
+          }catch{}
+        }else{for(const id of timers.keys())cancelNotification(id);}
+      });
+    }
+    function rescheduleAll(){for(const id of timers.keys())cancelNotification(id);
+      for(const a of assignments){if(!a.done)scheduleNotification(a);} }
+    function scheduleNotification(a){
+      if(!enableNotifs.checked||!("Notification"in window)||Notification.permission!=="granted")return;
+      const due=new Date(a.dueISO).getTime();const fireAt=due-(a.remindMinutes*60000);
+      const delay=fireAt-Date.now();cancelNotification(a.id);
+      if(delay<=0){if(!a.done)triggerNotification(a);return;}
+      const timeoutId=setTimeout(()=>{triggerNotification(a);timers.delete(a.id);},delay);
+      timers.set(a.id,timeoutId);
+    }
+    function cancelNotification(id){const t=timers.get(id);if(t){clearTimeout(t);timers.delete(id);}}
+    function triggerNotification(a){
+      const due=new Date(a.dueISO);const dueStr=due.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});
+      new Notification("Assignment Reminder ⏰",{body:\`\${a.title}\\nDue: \${dueStr}\`});
+    }
+  </script>
+</body>
+</html>
